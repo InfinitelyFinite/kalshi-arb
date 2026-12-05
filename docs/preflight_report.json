@@ -1,0 +1,169 @@
+{
+  "generated_at_utc": "2026-11-28T15:28:05.445628+00:00",
+  "overall_status": "PASS",
+  "selected_kalshi_env": "production",
+  "recommended_collect_flag": "--prod",
+  "scratch_db_path": "data/preflight_scratch.duckdb",
+  "cycles": 4,
+  "interval_seconds": 5.0,
+  "pairs_count": 20,
+  "prod_probe": {
+    "attempted": true,
+    "available": true,
+    "books_returned": 20,
+    "error": null,
+    "non_empty_books": 20,
+    "base_url": "https://api.elections.kalshi.com/trade-api/v2",
+    "authenticated": true
+  },
+  "checks": [
+    {
+      "check_id": "PF-1",
+      "name": "Endpoint & Auth Health",
+      "passed": true,
+      "summary": "Kalshi (production, https://api.elections.kalshi.com/trade-api/v2): 20/20 active books; Polymarket CLOB (https://clob.polymarket.com): 40/40 active token books across all 4 cycles (0 errors).",
+      "details": {
+        "kalshi_env": "production",
+        "kalshi_base_url": "https://api.elections.kalshi.com/trade-api/v2",
+        "kalshi_authenticated": true,
+        "polymarket_clob_url": "https://clob.polymarket.com",
+        "prod_probe": {
+          "attempted": true,
+          "available": true,
+          "books_returned": 20,
+          "error": null,
+          "non_empty_books": 20,
+          "base_url": "https://api.elections.kalshi.com/trade-api/v2",
+          "authenticated": true
+        },
+        "cycle_stats": [
+          {
+            "cycle": 1,
+            "kalshi_books": 20,
+            "kalshi_active": 20,
+            "polymarket_token_books": 40,
+            "polymarket_active": 40,
+            "fetch_ms": 497.6
+          },
+          {
+            "cycle": 2,
+            "kalshi_books": 20,
+            "kalshi_active": 20,
+            "polymarket_token_books": 40,
+            "polymarket_active": 40,
+            "fetch_ms": 393.0
+          },
+          {
+            "cycle": 3,
+            "kalshi_books": 20,
+            "kalshi_active": 20,
+            "polymarket_token_books": 40,
+            "polymarket_active": 40,
+            "fetch_ms": 469.4
+          },
+          {
+            "cycle": 4,
+            "kalshi_books": 20,
+            "kalshi_active": 20,
+            "polymarket_token_books": 40,
+            "polymarket_active": 40,
+            "fetch_ms": 309.9
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "PF-2",
+      "name": "Raw-vs.-Stored Integrity",
+      "passed": true,
+      "summary": "Verified 40/40 legs (Kalshi derived asks, Polymarket cent conversion, depth ordering): 0 mismatches",
+      "details": {
+        "checked_legs": 40,
+        "expected_legs": 40,
+        "mismatch_count": 0,
+        "mismatches": []
+      }
+    },
+    {
+      "check_id": "PF-3",
+      "name": "Timestamp & Freshness Integrity",
+      "passed": true,
+      "summary": "All observed_at_utc populated; Polymarket exchange timestamps present; Kalshi REST no-book-ts honestly stored as NULL with provenance tag and verified under strict & explicit-fallback modes.",
+      "details": {
+        "by_platform": {
+          "kalshi": {
+            "total": 80,
+            "with_observed_at": 80,
+            "with_exchange_updated_at": 0,
+            "timestamp_sources": [
+              "rest_response_no_book_ts"
+            ]
+          },
+          "polymarket": {
+            "total": 80,
+            "with_observed_at": 80,
+            "with_exchange_updated_at": 80,
+            "timestamp_sources": [
+              "exchange_payload"
+            ]
+          }
+        },
+        "executability_check": {
+          "sample_pair_id": "dem-nom-2028-gavin-newsom",
+          "kalshi_has_exchange_ts": false,
+          "polymarket_has_exchange_ts": true,
+          "strict_missing_ts_reject": true,
+          "fallback_missing_ts_reject": false,
+          "fallback_flagged": true,
+          "fallback_ts_sources": [
+            "observed_at_fallback",
+            "exchange_payload"
+          ]
+        },
+        "issues": []
+      }
+    },
+    {
+      "check_id": "PF-4",
+      "name": "Cadence & Completeness",
+      "passed": true,
+      "summary": "4/4 complete cycles, 160/160 research_snapshots, 80/80 synchronized pairs, 0 errors.",
+      "details": {
+        "expected_cycles": 4,
+        "distinct_batches": 4,
+        "raw_rows": 160,
+        "research_snapshots": 160,
+        "expected_research_snapshots": 160,
+        "research_pair_snapshots": 80,
+        "expected_pair_snapshots": 80,
+        "error_count": 0,
+        "issues": []
+      }
+    },
+    {
+      "check_id": "PF-5",
+      "name": "Environment & Provenance Tagging",
+      "passed": true,
+      "summary": "kalshi_env='production', data_source='live_api' verified across study_sessions and snapshots; offline sim defaults to 'synthetic' and blocks 'live_api'.",
+      "details": {
+        "snapshot_kalshi_envs": [
+          "production"
+        ],
+        "snapshot_data_sources": [
+          "live_api"
+        ],
+        "sessions": [
+          {
+            "session_id": "study-20261128-152749-7f2a09",
+            "kalshi_env": "production",
+            "data_source": "live_api",
+            "status": "COMPLETED"
+          }
+        ],
+        "offline_sim_default": "synthetic",
+        "offline_sim_blocks_live_api": true,
+        "issues": []
+      }
+    }
+  ]
+}

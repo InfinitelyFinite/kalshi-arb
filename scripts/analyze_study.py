@@ -130,6 +130,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Limit the number of snapshot batches evaluated for rapid testing",
     )
     parser.add_argument(
+        "--allow-observed-ts-fallback",
+        action="store_true",
+        default=False,
+        help="Explicitly allow observed_at_utc fallback when an exchange REST book omits a server book timestamp (flagged as caveat)",
+    )
+    parser.add_argument(
         "--verbose",
         "-v",
         action="store_true",
@@ -212,6 +218,7 @@ class StudyAnalyzer:
         to_dt: Optional[datetime] = None,
         use_raw_table: bool = False,
         limit_snapshots: Optional[int] = None,
+        allow_observed_ts_fallback: bool = False,
     ) -> None:
         self.conn = conn
         self.config = config
@@ -219,6 +226,7 @@ class StudyAnalyzer:
         self.to_dt = to_dt
         self.use_raw_table = use_raw_table
         self.limit_snapshots = limit_snapshots
+        self.allow_observed_ts_fallback = allow_observed_ts_fallback
 
         self.table_name = "orderbook_snapshots" if use_raw_table else "research_snapshots"
         if not use_raw_table and not view_exists(conn, "research_snapshots"):
@@ -273,11 +281,19 @@ class StudyAnalyzer:
         # 6. Replay & evaluate opportunities across baseline and parameter sweeps (Q2, Q3, Q4, Q6)
         baseline_results, sensitivity_matrix = self._evaluate_parameter_scenarios(pair_batches)
 
+        kalshi_envs = sorted({str(r["kalshi_env"]) for r in rows if r.get("kalshi_env")})
+        data_sources = sorted({str(r["data_source"]) for r in rows if r.get("data_source")})
+        ts_sources = sorted({str(r["timestamp_source"]) for r in rows if r.get("timestamp_source")})
+
         # 7. Synthesize complete study answers
         study_results: dict[str, Any] = {
             "metadata": {
                 "generated_at_utc": datetime.now(timezone.utc).isoformat(),
                 "dataset": self.table_name,
+                "kalshi_environments": kalshi_envs or ["unknown"],
+                "data_sources": data_sources or ["unknown"],
+                "timestamp_sources": ts_sources or ["unknown"],
+                "allow_observed_ts_fallback": self.allow_observed_ts_fallback,
                 "total_snapshots_loaded": len(rows),
                 "synchronized_pair_observations": len(pair_batches),
                 "distinct_pairs_count": sync_metrics["pair_count"],
@@ -671,56 +687,68 @@ class StudyAnalyzer:
             kalshi_multiplier=baseline_fee_cfg["kalshi_mult"],
             polymarket_taker_rate=baseline_fee_cfg["poly_rate"],
             polygon_gas_cents=baseline_fee_cfg["gas_cents"],
+            allow_observed_timestamp_fallback=self.allow_observed_ts_fallback,
         )
 
         baseline_evals: list[OpportunityEvaluation] = []
         active_episodes: dict[str, StudyEpisode] = {}
         completed_episodes: list[StudyEpisode] = []
 
+        # Group batches by timestamp `ts` so multi-pair steps evaluate all pairs before closing episodes
+        batches_by_ts: dict[Any, list[dict[str, Any]]] = {}
         for b in batches:
-            cur_ts = b["kalshi"].get("observed_at_utc") or b["ts"]
-            if isinstance(cur_ts, str):
-                cur_ts = datetime.fromisoformat(cur_ts.replace("Z", "+00:00"))
-            if cur_ts.tzinfo:
-                cur_ts = cur_ts.replace(tzinfo=None)
+            batches_by_ts.setdefault(b["ts"], []).append(b)
 
-            batch_evals = self._evaluate_single_batch(b, baseline_params, size_q=10)
-            baseline_evals.extend(batch_evals)
+        for ts_key in sorted(batches_by_ts.keys()):
+            step_batches = batches_by_ts[ts_key]
+            active_keys_this_step: set[str] = set()
+            step_ts_naive: Optional[datetime] = None
 
-            # Track episodes
-            active_keys_this_step = set()
-            for ev in batch_evals:
-                if ev.classification == Classification.EXECUTABLE_CANDIDATE:
-                    key = f"{ev.pair_id}:{ev.direction}"
-                    active_keys_this_step.add(key)
-                    edge_val = float(ev.net_edge_vwap or ev.net_edge_top)
+            for b in step_batches:
+                cur_ts = b["kalshi"].get("observed_at_utc") or b["ts"]
+                if isinstance(cur_ts, str):
+                    cur_ts = datetime.fromisoformat(cur_ts.replace("Z", "+00:00"))
+                if cur_ts.tzinfo:
+                    cur_ts = cur_ts.replace(tzinfo=None)
+                if step_ts_naive is None:
+                    step_ts_naive = cur_ts
 
-                    if key in active_episodes:
-                        active_episodes[key].record_update(cur_ts, edge_val)
-                    else:
-                        ep = StudyEpisode(
-                            episode_id=f"ep-{len(completed_episodes) + len(active_episodes) + 1}",
-                            pair_id=ev.pair_id or "",
-                            direction=ev.direction,
-                            size_q=10,
-                            param_scenario="baseline",
-                            first_seen_utc=cur_ts,
-                            last_seen_utc=cur_ts,
-                            peak_net_edge=edge_val,
-                            mean_net_edge=edge_val,
-                            _edge_samples=[edge_val],
-                        )
-                        active_episodes[key] = ep
+                batch_evals = self._evaluate_single_batch(b, baseline_params, size_q=10)
+                baseline_evals.extend(batch_evals)
 
-            # Close episodes that disappeared
-            to_remove = []
-            for k_ep, ep in active_episodes.items():
-                if k_ep not in active_keys_this_step:
-                    ep.close(cur_ts)
-                    completed_episodes.append(ep)
-                    to_remove.append(k_ep)
-            for k_ep in to_remove:
-                del active_episodes[k_ep]
+                for ev in batch_evals:
+                    if ev.classification == Classification.EXECUTABLE_CANDIDATE:
+                        key = f"{ev.pair_id}:{ev.direction}"
+                        active_keys_this_step.add(key)
+                        edge_val = float(ev.net_edge_vwap or ev.net_edge_top)
+
+                        if key in active_episodes:
+                            active_episodes[key].record_update(cur_ts, edge_val)
+                        else:
+                            ep = StudyEpisode(
+                                episode_id=f"ep-{len(completed_episodes) + len(active_episodes) + 1}",
+                                pair_id=ev.pair_id or "",
+                                direction=ev.direction,
+                                size_q=10,
+                                param_scenario="baseline",
+                                first_seen_utc=cur_ts,
+                                last_seen_utc=cur_ts,
+                                peak_net_edge=edge_val,
+                                mean_net_edge=edge_val,
+                                _edge_samples=[edge_val],
+                            )
+                            active_episodes[key] = ep
+
+            # Close episodes that disappeared at this timestamp step
+            if step_ts_naive is not None:
+                to_remove = []
+                for k_ep, ep in active_episodes.items():
+                    if k_ep not in active_keys_this_step:
+                        ep.close(step_ts_naive)
+                        completed_episodes.append(ep)
+                        to_remove.append(k_ep)
+                for k_ep in to_remove:
+                    del active_episodes[k_ep]
 
         # Close any lingering active episodes at end
         for ep in active_episodes.values():
@@ -742,12 +770,12 @@ class StudyAnalyzer:
                 candidate_batches.append(b)
 
         logger.info(
-            "Sensitivity analysis: pre-filtered %d strictly raw-positive candidate batches out of %d total batches.",
+            "Sensitivity analysis: pre-filtered %d strictly raw-positive candidate batches out of %d total batches (full sample, zero subsampling).",
             len(candidate_batches),
             len(batches),
         )
 
-        sweep_batches = candidate_batches[:2000] if len(candidate_batches) > 2000 else candidate_batches
+        sweep_batches = candidate_batches
         sensitivity_matrix: list[dict[str, Any]] = []
 
         for fee_key, fee_cfg in self.FEE_SCENARIOS.items():
@@ -763,15 +791,15 @@ class StudyAnalyzer:
                             kalshi_multiplier=fee_cfg["kalshi_mult"],
                             polymarket_taker_rate=fee_cfg["poly_rate"],
                             polygon_gas_cents=fee_cfg["gas_cents"],
+                            allow_observed_timestamp_fallback=self.allow_observed_ts_fallback,
                         )
 
-                        # Evaluate candidate batches to generate matrix row
+                        # Evaluate ALL pre-filtered candidate batches so sensitivity matches Table 1 100%
                         raw_cnt = 0
                         fee_adj_cnt = 0
                         exec_cnt = 0
                         edges: list[float] = []
 
-                        # Run across pre-filtered candidate batches
                         for b in sweep_batches:
                             evals = self._evaluate_single_batch(b, p, size_q=q)
                             for ev in evals:
@@ -789,6 +817,7 @@ class StudyAnalyzer:
                                 "trade_size_q": q,
                                 "min_edge_cents": min_e,
                                 "quote_freshness_sec": fresh,
+                                "total_study_evaluations": len(batches) * 2,
                                 "raw_positive_count": raw_cnt,
                                 "fee_adjusted_count": fee_adj_cnt,
                                 "executable_candidates_count": exec_cnt,
@@ -818,7 +847,24 @@ class StudyAnalyzer:
         for ev in evals:
             pid = ev.pair_id or ev.ticker
             if pid not in pair_opps:
-                pair_opps[pid] = {"raw": 0, "fee_adjusted": 0, "executable": 0}
+                pair_opps[pid] = {
+                    "raw": 0,
+                    "fee_adjusted": 0,
+                    "executable": 0,
+                    "evals": 0,
+                    "both_books_evals": 0,
+                    "fresh_and_sync_evals": 0,
+                }
+            pair_opps[pid]["evals"] += 1
+            if ev.raw_edge > Decimal("-100"):
+                pair_opps[pid]["both_books_evals"] += 1
+            if (
+                RejectReason.MISSING_TIMESTAMP not in ev.all_reject_reasons
+                and RejectReason.UNRELIABLE_TIMESTAMP not in ev.all_reject_reasons
+                and RejectReason.STALE_QUOTE not in ev.all_reject_reasons
+                and RejectReason.EXCESS_SKEW not in ev.all_reject_reasons
+            ):
+                pair_opps[pid]["fresh_and_sync_evals"] += 1
             if ev.raw_positive:
                 pair_opps[pid]["raw"] += 1
             if ev.fee_adjusted:
@@ -828,11 +874,22 @@ class StudyAnalyzer:
 
         pair_rates: list[dict[str, Any]] = []
         for pid, hrs in pair_hours.items():
-            counts = pair_opps.get(pid, {"raw": 0, "fee_adjusted": 0, "executable": 0})
+            counts = pair_opps.get(
+                pid,
+                {"raw": 0, "fee_adjusted": 0, "executable": 0, "evals": 0, "both_books_evals": 0, "fresh_and_sync_evals": 0},
+            )
+            n_pair_obs = counts["evals"] // 2
+            both_obs = counts["both_books_evals"] // 2
+            fs_obs = counts["fresh_and_sync_evals"] // 2
             pair_rates.append(
                 {
                     "pair_id": pid,
                     "valid_observation_hours": hrs,
+                    "pair_observations": n_pair_obs,
+                    "both_books_observations": both_obs,
+                    "both_books_pct": round((both_obs / max(1, n_pair_obs)) * 100.0, 1),
+                    "fresh_and_sync_observations": fs_obs,
+                    "fresh_and_sync_pct": round((fs_obs / max(1, n_pair_obs)) * 100.0, 1),
                     "raw_opportunities": counts["raw"],
                     "fee_adjusted_opportunities": counts["fee_adjusted"],
                     "executable_opportunities": counts["executable"],
@@ -845,13 +902,26 @@ class StudyAnalyzer:
         total_exec = sum(c["executable"] for c in pair_opps.values())
         total_raw = sum(c["raw"] for c in pair_opps.values())
         total_fee = sum(c["fee_adjusted"] for c in pair_opps.values())
+        total_pair_hrs = pair_hours_data["total_pair_hours"]
+        pairs_with_both_books = sum(1 for pr in pair_rates if pr["both_books_observations"] > 0)
+        total_both_obs = sum(pr["both_books_observations"] for pr in pair_rates)
+        total_fs_obs = sum(pr["fresh_and_sync_observations"] for pr in pair_rates)
+        total_pair_obs = sum(pr["pair_observations"] for pr in pair_rates)
 
         return {
             "total_study_hours": total_study_hours,
-            "total_valid_pair_hours": pair_hours_data["total_pair_hours"],
+            "total_valid_pair_hours": total_pair_hrs,
+            "pairs_with_usable_dual_quotes": pairs_with_both_books,
+            "total_verified_pairs_observed": len(pair_rates),
+            "dual_quote_coverage_pct": round((total_both_obs / max(1, total_pair_obs)) * 100.0, 2),
+            "fresh_and_sync_observations": total_fs_obs,
+            "fresh_and_sync_coverage_pct": round((total_fs_obs / max(1, total_pair_obs)) * 100.0, 2),
             "overall_raw_per_hour": round(total_raw / total_study_hours, 3),
             "overall_fee_adjusted_per_hour": round(total_fee / total_study_hours, 3),
             "overall_executable_per_hour": round(total_exec / total_study_hours, 3),
+            "pooled_raw_per_pair_hour": round(total_raw / max(0.001, total_pair_hrs), 3),
+            "pooled_fee_adjusted_per_pair_hour": round(total_fee / max(0.001, total_pair_hrs), 3),
+            "pooled_executable_per_pair_hour": round(total_exec / max(0.001, total_pair_hrs), 3),
             "rates_by_pair": pair_rates,
         }
 
@@ -1329,6 +1399,7 @@ def main() -> None:
         to_dt=to_dt,
         use_raw_table=args.allow_unverified,
         limit_snapshots=args.limit_snapshots,
+        allow_observed_ts_fallback=args.allow_observed_ts_fallback,
     )
 
     results = analyzer.run_study()

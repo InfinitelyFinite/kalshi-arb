@@ -98,11 +98,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--data-source",
         type=str,
-        default="live_api",
+        default=None,
         choices=["live_api", "synthetic", "replay"],
-        help="Provenance tag for snapshots (default: live_api, so research_snapshots view includes them)",
+        help="Provenance tag for snapshots (defaults to 'live_api' with --live, 'synthetic' for offline simulation)",
     )
     return parser
+
+
+def resolve_data_source(live: bool, requested: Optional[str]) -> str:
+    """Ensure offline simulation never defaults to 'live_api'."""
+    if requested is None:
+        return DataSource.LIVE_API.value if live else DataSource.SYNTHETIC.value
+    if not live and requested == DataSource.LIVE_API.value:
+        raise ValueError(
+            "Refusing to tag offline simulated snapshots as 'live_api'. Pass --live for real APIs or use 'synthetic'."
+        )
+    return requested
 
 
 def build_snapshot_records_from_sim(
@@ -304,6 +315,7 @@ def main() -> None:
     config = load_config()
     parser = build_arg_parser()
     args = parser.parse_args()
+    data_source = resolve_data_source(live=args.live, requested=args.data_source)
 
     # 1. Load verified pairs from overrides
     logger.info("Loading verified pairs from %s...", args.overrides_path)
@@ -338,7 +350,7 @@ def main() -> None:
                 verified_pairs,
                 config=config,
                 is_sandbox=args.sandbox,
-                data_source=args.data_source,
+                data_source=data_source,
             )
         )
         if records:
@@ -347,9 +359,10 @@ def main() -> None:
     else:
         # Generate time series of snapshots using FakeMarketGenerator
         logger.info(
-            "Generating %d snapshot batches (interval: %gs) using simulation generator...",
+            "Generating %d snapshot batches (interval: %gs) using simulation generator (data_source=%s)...",
             args.snapshots,
             args.interval,
+            data_source,
         )
         generator = FakeMarketGenerator()
         base_time = datetime.now(timezone.utc) - timedelta(seconds=args.snapshots * args.interval)
@@ -360,7 +373,7 @@ def main() -> None:
                 generator=generator,
                 pairs=verified_pairs,
                 batch_ts=batch_time,
-                data_source=args.data_source,
+                data_source=data_source,
             )
             written = write_snapshots(conn, records)
             total_snapshots_written += written
@@ -378,7 +391,7 @@ def main() -> None:
     print(f"Snapshots Written:     {total_snapshots_written}")
     print(f"Research Snapshots:    {research_count} (queryable via 'research_snapshots' view)")
     print(f"Total Depth Levels:    {total_levels} (stored in 'orderbook_levels')")
-    print(f"Data Provenance:       {args.data_source}")
+    print(f"Data Provenance:       {data_source}")
     print("=" * 80)
     print("\nYou can now run:")
     print("  python scripts/data_quality_report.py")

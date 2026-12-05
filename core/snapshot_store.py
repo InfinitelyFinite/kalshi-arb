@@ -60,6 +60,8 @@ _V2_COLUMNS: list[tuple[str, str]] = [
     ("data_source", "data_source_t"),
     ("depth_truncated", "BOOLEAN"),
     ("schema_version", "INTEGER"),
+    ("kalshi_env", "VARCHAR"),
+    ("timestamp_source", "VARCHAR"),
 ]
 
 
@@ -111,6 +113,8 @@ class SnapshotRecord:
     depth_truncated: bool = False
     levels: dict[str, list[Level]] = field(default_factory=dict)
     schema_version: int = SCHEMA_VERSION
+    kalshi_env: Optional[str] = None
+    timestamp_source: Optional[str] = None
     snapshot_id: Optional[int] = None  # assigned on write
 
 
@@ -381,6 +385,7 @@ def write_snapshots(conn: duckdb.DuckDBPyConnection, records: Sequence[SnapshotR
                 r.ask_yes, r.ask_no, r.ask_yes_size, r.ask_no_size,
                 r.bid_yes, r.bid_no, r.bid_yes_size, r.bid_no_size,
                 r.market_status, r.tradable, r.data_source, r.depth_truncated, r.schema_version,
+                r.kalshi_env, r.timestamp_source,
             )
         )
         for side, lvls in r.levels.items():
@@ -396,8 +401,9 @@ def write_snapshots(conn: duckdb.DuckDBPyConnection, records: Sequence[SnapshotR
                 snapshot_id, observed_at_utc, exchange_updated_at_utc,
                 ask_yes, ask_no, ask_yes_size, ask_no_size,
                 bid_yes, bid_no, bid_yes_size, bid_no_size,
-                market_status, tradable, data_source, depth_truncated, schema_version
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                market_status, tradable, data_source, depth_truncated, schema_version,
+                kalshi_env, timestamp_source
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             snap_rows,
         )

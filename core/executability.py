@@ -173,6 +173,10 @@ class ExecutabilityParams:
     polymarket_taker_rate: Decimal = Decimal("0.0")
     polygon_gas_cents: Decimal = Decimal("0.0")  # total trade gas in cents
     slippage_cents_per_bundle: Decimal = Decimal("0.0")  # S(q) per bundle
+    # Explicit timestamp provenance policy: when True and a REST orderbook genuinely omits an exchange
+    # payload timestamp (e.g., Kalshi batched REST /markets/orderbooks), fall back to observed_at_utc
+    # while explicitly flagging `timestamp_fallback_used=True` on the evaluation output.
+    allow_observed_timestamp_fallback: bool = False
 
 
 @dataclass
@@ -214,6 +218,9 @@ class OpportunityEvaluation:
     primary_reject_reason: Optional[RejectReason]
     all_reject_reasons: list[RejectReason]
     depth_truncated: bool = False
+    timestamp_fallback_used: bool = False
+    timestamp_source_1: str = "exchange_payload"
+    timestamp_source_2: str = "exchange_payload"
 
 
 def _to_aware_utc(dt: Optional[datetime]) -> Optional[datetime]:
@@ -282,6 +289,19 @@ def evaluate_opportunity(
     # 2. Timestamp Quality and Freshness Checks
     t1_exch = _to_aware_utc(leg1.exchange_updated_at_utc)
     t2_exch = _to_aware_utc(leg2.exchange_updated_at_utc)
+    ts_src_1 = "exchange_payload" if t1_exch is not None else "missing"
+    ts_src_2 = "exchange_payload" if t2_exch is not None else "missing"
+    timestamp_fallback_used = False
+
+    if params.allow_observed_timestamp_fallback:
+        if t1_exch is None and leg1.observed_at_utc is not None and not leg1.is_inferred:
+            t1_exch = _to_aware_utc(leg1.observed_at_utc)
+            ts_src_1 = "observed_at_fallback"
+            timestamp_fallback_used = True
+        if t2_exch is None and leg2.observed_at_utc is not None and not leg2.is_inferred:
+            t2_exch = _to_aware_utc(leg2.observed_at_utc)
+            ts_src_2 = "observed_at_fallback"
+            timestamp_fallback_used = True
 
     # Inferred quotes are unreliable
     if leg1.is_inferred or leg2.is_inferred:
@@ -431,6 +451,9 @@ def evaluate_opportunity(
         primary_reject_reason=primary_reject,
         all_reject_reasons=ordered_rejects,
         depth_truncated=any_truncated,
+        timestamp_fallback_used=timestamp_fallback_used,
+        timestamp_source_1=ts_src_1,
+        timestamp_source_2=ts_src_2,
     )
 
 

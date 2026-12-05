@@ -49,7 +49,7 @@ from dotenv import load_dotenv
 import duckdb
 
 from core.config_loader import AppConfig, load_config
-from core.depth import Level, kalshi_ladders, polymarket_ladders
+from core.depth import Level, kalshi_ladders, polymarket_ladders, truncate_levels
 from core.models import DataSource, MarketStatus
 from core.pair_registry import (
     DEFAULT_OVERRIDES_PATH,
@@ -199,10 +199,14 @@ def ensure_sessions_schema(conn: duckdb.DuckDBPyConnection) -> None:
             total_levels INTEGER,
             error_count INTEGER,
             status VARCHAR,
-            notes VARCHAR
+            notes VARCHAR,
+            kalshi_env VARCHAR,
+            data_source VARCHAR
         )
         """
     )
+    conn.execute("ALTER TABLE study_sessions ADD COLUMN IF NOT EXISTS kalshi_env VARCHAR")
+    conn.execute("ALTER TABLE study_sessions ADD COLUMN IF NOT EXISTS data_source VARCHAR")
 
 
 def register_session(
@@ -212,6 +216,8 @@ def register_session(
     interval_s: float,
     overrides_path: str,
     pairs_count: int,
+    kalshi_env: str = "production",
+    data_source: str = "live_api",
 ) -> None:
     """Register a new collection session in the metadata table."""
     conn.execute(
@@ -220,8 +226,8 @@ def register_session(
             session_id, started_at_utc, target_duration_hours,
             snapshot_interval_seconds, overrides_path, pairs_count,
             total_batches, total_snapshots, total_levels, error_count,
-            status, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 'RUNNING', '')
+            status, notes, kalshi_env, data_source
+        ) VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 'RUNNING', '', ?, ?)
         """,
         [
             session_id,
@@ -230,6 +236,8 @@ def register_session(
             interval_s,
             overrides_path,
             pairs_count,
+            kalshi_env,
+            data_source,
         ],
     )
 
@@ -415,16 +423,26 @@ class SustainedStudyCollector:
         """Transform raw orderbook payloads into validated SnapshotRecords."""
         records: list[SnapshotRecord] = []
         naive_ts = batch_ts.replace(tzinfo=None)
+        kalshi_env_tag = "sandbox" if self.is_sandbox else "production"
+
+        def _round_opt(val: Optional[Decimal]) -> Optional[int]:
+            return int(round(val)) if val is not None else None
 
         for p in self.pairs:
             # 1. Kalshi leg
             k_book = k_books.get(p.kalshi_ticker)
             if k_book:
                 ladders = kalshi_ladders(k_book)
-                best_ay = ladders.yes_ask[0] if ladders.yes_ask else (None, None)
-                best_an = ladders.no_ask[0] if ladders.no_ask else (None, None)
-                best_by = ladders.yes_bid[0] if ladders.yes_bid else (None, None)
-                best_bn = ladders.no_bid[0] if ladders.no_bid else (None, None)
+                k_ya, c1 = truncate_levels(ladders.yes_ask, self.depth_levels)
+                k_na, c2 = truncate_levels(ladders.no_ask, self.depth_levels)
+                k_yb, c3 = truncate_levels(ladders.yes_bid, self.depth_levels)
+                k_nb, c4 = truncate_levels(ladders.no_bid, self.depth_levels)
+                best_ay = k_ya[0] if k_ya else (None, None)
+                best_an = k_na[0] if k_na else (None, None)
+                best_by = k_yb[0] if k_yb else (None, None)
+                best_bn = k_nb[0] if k_nb else (None, None)
+                k_exch_ts = to_naive_utc(ladders.exchange_updated_at)
+                k_ts_src = "exchange_payload" if k_exch_ts is not None else "rest_response_no_book_ts"
 
                 records.append(
                     SnapshotRecord(
@@ -432,7 +450,11 @@ class SustainedStudyCollector:
                         platform="kalshi",
                         ticker=p.kalshi_ticker,
                         observed_at_utc=naive_ts,
-                        exchange_updated_at_utc=to_naive_utc(ladders.exchange_updated_at),
+                        exchange_updated_at_utc=k_exch_ts,
+                        yes_bid=_round_opt(best_by[0]),
+                        yes_ask=_round_opt(best_ay[0]),
+                        no_bid=_round_opt(best_bn[0]),
+                        no_ask=_round_opt(best_an[0]),
                         ask_yes=best_ay[0],
                         ask_no=best_an[0],
                         ask_yes_size=best_ay[1],
@@ -444,11 +466,14 @@ class SustainedStudyCollector:
                         market_status=MarketStatus.OPEN.value,
                         tradable=True,
                         data_source=self.data_source,
+                        depth_truncated=(c1 or c2 or c3 or c4),
+                        kalshi_env=kalshi_env_tag,
+                        timestamp_source=k_ts_src,
                         levels={
-                            "yes_ask": list(ladders.yes_ask[: self.depth_levels]),
-                            "no_ask": list(ladders.no_ask[: self.depth_levels]),
-                            "yes_bid": list(ladders.yes_bid[: self.depth_levels]),
-                            "no_bid": list(ladders.no_bid[: self.depth_levels]),
+                            "yes_ask": k_ya,
+                            "no_ask": k_na,
+                            "yes_bid": k_yb,
+                            "no_bid": k_nb,
                         },
                     )
                 )
@@ -459,10 +484,16 @@ class SustainedStudyCollector:
 
             if p_yes:
                 ladders = polymarket_ladders(p_yes, p_no)
-                best_ay = ladders.yes_ask[0] if ladders.yes_ask else (None, None)
-                best_an = ladders.no_ask[0] if ladders.no_ask else (None, None)
-                best_by = ladders.yes_bid[0] if ladders.yes_bid else (None, None)
-                best_bn = ladders.no_bid[0] if ladders.no_bid else (None, None)
+                p_ya, c1 = truncate_levels(ladders.yes_ask, self.depth_levels)
+                p_na, c2 = truncate_levels(ladders.no_ask, self.depth_levels)
+                p_yb, c3 = truncate_levels(ladders.yes_bid, self.depth_levels)
+                p_nb, c4 = truncate_levels(ladders.no_bid, self.depth_levels)
+                best_ay = p_ya[0] if p_ya else (None, None)
+                best_an = p_na[0] if p_na else (None, None)
+                best_by = p_yb[0] if p_yb else (None, None)
+                best_bn = p_nb[0] if p_nb else (None, None)
+                p_exch_ts = to_naive_utc(ladders.exchange_updated_at)
+                p_ts_src = "exchange_payload" if p_exch_ts is not None else "rest_response_no_book_ts"
 
                 records.append(
                     SnapshotRecord(
@@ -470,7 +501,11 @@ class SustainedStudyCollector:
                         platform="polymarket",
                         ticker=p.polymarket_condition_id,
                         observed_at_utc=naive_ts,
-                        exchange_updated_at_utc=to_naive_utc(ladders.exchange_updated_at),
+                        exchange_updated_at_utc=p_exch_ts,
+                        yes_bid=_round_opt(best_by[0]),
+                        yes_ask=_round_opt(best_ay[0]),
+                        no_bid=_round_opt(best_bn[0]),
+                        no_ask=_round_opt(best_an[0]),
                         ask_yes=best_ay[0],
                         ask_no=best_an[0],
                         ask_yes_size=best_ay[1],
@@ -482,11 +517,14 @@ class SustainedStudyCollector:
                         market_status=MarketStatus.OPEN.value,
                         tradable=True,
                         data_source=self.data_source,
+                        depth_truncated=(c1 or c2 or c3 or c4),
+                        kalshi_env=kalshi_env_tag,
+                        timestamp_source=p_ts_src,
                         levels={
-                            "yes_ask": list(ladders.yes_ask[: self.depth_levels]),
-                            "no_ask": list(ladders.no_ask[: self.depth_levels]),
-                            "yes_bid": list(ladders.yes_bid[: self.depth_levels]),
-                            "no_bid": list(ladders.no_bid[: self.depth_levels]),
+                            "yes_ask": p_ya,
+                            "no_ask": p_na,
+                            "yes_bid": p_yb,
+                            "no_bid": p_nb,
                         },
                     )
                 )
@@ -552,6 +590,8 @@ class SustainedStudyCollector:
                     self.snapshot_interval,
                     self.overrides_path,
                     len(self.pairs),
+                    kalshi_env="sandbox" if self.is_sandbox else "production",
+                    data_source=self.data_source,
                 )
         else:
             register_session(
@@ -561,11 +601,15 @@ class SustainedStudyCollector:
                 self.snapshot_interval,
                 self.overrides_path,
                 len(self.pairs),
+                kalshi_env="sandbox" if self.is_sandbox else "production",
+                data_source=self.data_source,
             )
 
         logger.info(
-            "Starting sustained study collection | Session: %s | Duration: %.1fh (%.1fs) | Interval: %.1fs | Pairs: %d",
+            "Starting sustained study collection | Session: %s | Kalshi Env: %s | Data Source: %s | Duration: %.2fh (%.1fs) | Interval: %.1fs | Pairs: %d",
             self.session_id,
+            "sandbox" if self.is_sandbox else "production",
+            self.data_source,
             self.duration_hours,
             self.target_seconds,
             self.snapshot_interval,
