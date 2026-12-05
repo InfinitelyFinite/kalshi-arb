@@ -1,0 +1,154 @@
+{
+  "generated_at_utc": "2026-11-28T15:38:15.334279+00:00",
+  "overall_status": "PASS",
+  "kalshi_demo_validation": {
+    "kalshi_env": "sandbox",
+    "demo_host_hard_asserted": "demo-api.kalshi.co",
+    "key_id_redacted": "96d6...<REDACTED>...684f",
+    "ticker": "KXPRESNOMD-28-GN",
+    "client_order_id": "7af9105d-b50c-4865-aec9-3304c11cdf53",
+    "all_steps_passed": true,
+    "steps": [
+      {
+        "step": "A_balance_check",
+        "method": "GET",
+        "endpoint": "/portfolio/balance",
+        "host": "demo-api.kalshi.co",
+        "http_status": 200,
+        "passed": true,
+        "response_redacted": {
+          "balance": 100000,
+          "balance_breakdown": [
+            {
+              "balance": "1000.0000",
+              "exchange_index": 0
+            },
+            {
+              "balance": "0.0000",
+              "exchange_index": 1
+            },
+            {
+              "balance": "0.0000",
+              "exchange_index": 2
+            },
+            {
+              "balance": "0.0000",
+              "exchange_index": 3
+            }
+          ],
+          "balance_dollars": "1000.0000",
+          "portfolio_value": 0,
+          "updated_ts": 1795880293
+        }
+      },
+      {
+        "step": "B_place_demo_limit_order",
+        "method": "POST",
+        "endpoint": "/portfolio/events/orders",
+        "host": "demo-api.kalshi.co",
+        "http_status": 201,
+        "request": {
+          "ticker": "KXPRESNOMD-28-GN",
+          "client_order_id": "7af9105d-b50c-4865-aec9-3304c11cdf53",
+          "side": "bid",
+          "count": "1.00",
+          "price": "0.0100",
+          "time_in_force": "good_till_canceled",
+          "self_trade_prevention_type": "taker_at_cross"
+        },
+        "order_id": "01a222ce-9670-734b-b6f9-a3e1e548f66b",
+        "passed": true,
+        "response_redacted": {
+          "client_order_id": "7af9105d-b50c-4865-aec9-3304c11cdf53",
+          "fill_count": "0.00",
+          "order_id": "01a222ce-9670-734b-b6f9-a3e1e548f66b",
+          "remaining_count": "1.00",
+          "ts_ms": 1795880294153
+        }
+      },
+      {
+        "step": "C_fetch_resting_order",
+        "method": "GET",
+        "endpoint": "/portfolio/orders/01a222ce-9670-734b-b6f9-a3e1e548f66b",
+        "host": "demo-api.kalshi.co",
+        "http_status": 200,
+        "observed_status": "resting",
+        "passed": true,
+        "response_redacted": {
+          "order": {
+            "action": "buy",
+            "book_side": "bid",
+            "client_order_id": "7af9105d-b50c-4865-aec9-3304c11cdf53",
+            "created_time": "2026-11-28T15:38:14.153944Z",
+            "exchange_index": 0,
+            "fill_count_fp": "0.00",
+            "initial_count_fp": "1.00",
+            "last_update_time": "2026-11-28T15:38:14.153944Z",
+            "maker_fees_dollars": "0.000000",
+            "maker_fill_cost_dollars": "0.000000",
+            "no_price_dollars": "0.9900",
+            "order_id": "01a222ce-9670-734b-b6f9-a3e1e548f66b",
+            "outcome_side": "yes",
+            "remaining_count_fp": "1.00",
+            "self_trade_prevention_type": "taker_at_cross",
+            "side": "yes",
+            "status": "resting",
+            "subaccount_number": 0,
+            "taker_fees_dollars": "0.000000",
+            "taker_fill_cost_dollars": "0.000000",
+            "ticker": "KXPRESNOMD-28-GN",
+            "type": "limit",
+            "user_id": "d8f225db-0c8c-4440-8861-4f6ede4f43c3",
+            "yes_price_dollars": "0.0100"
+          }
+        }
+      },
+      {
+        "step": "D_cancel_demo_order",
+        "method": "DELETE",
+        "endpoint": "/portfolio/events/orders/01a222ce-9670-734b-b6f9-a3e1e548f66b",
+        "host": "demo-api.kalshi.co",
+        "http_status": 200,
+        "observed_status": "canceled",
+        "reduced_by": "1.00",
+        "passed": true,
+        "response_redacted": {
+          "order_id": "01a222ce-9670-734b-b6f9-a3e1e548f66b",
+          "reduced_by": "1.00",
+          "ts_ms": 1795880295124
+        }
+      }
+    ]
+  },
+  "polymarket_construction_validation": {
+    "status": "CONSTRUCTION-ONLY \u2014 NOT SUBMITTED",
+    "network_calls_made": 0,
+    "testnet_note": "Polymarket's production CLOB settles on Polygon mainnet (chainId=137) with no public unfunded sandbox faucet; therefore this validation constructs and locally signs a real EIP-712 Order payload using an ephemeral unfunded secp256k1 key without transmitting it.",
+    "key_origin": "ephemeral_random_throwaway_key_unfunded",
+    "ephemeral_signer_address": "0x5Fa8eD3613D175B0c3fd49776C413D8C1D7924CE",
+    "eip712_domain": {
+      "name": "Polymarket CTF Exchange",
+      "version": "1",
+      "chainId": 137,
+      "verifyingContract": "0x4bFb41d5B3570DeFd03C39a9A4D8dE6Bd8B8982E"
+    },
+    "order_payload": {
+      "salt": "916312445840240939",
+      "maker": "0x5Fa8eD3613D175B0c3fd49776C413D8C1D7924CE",
+      "signer": "0x5Fa8eD3613D175B0c3fd49776C413D8C1D7924CE",
+      "taker": "0x0000000000000000000000000000000000000000",
+      "tokenId": "54533043819946592547517511176940999955633860128497669742211153063842200957669",
+      "makerAmount": "10000",
+      "takerAmount": "1000000",
+      "expiration": "0",
+      "nonce": "0",
+      "feeRateBps": "0",
+      "side": 0,
+      "signatureType": 0
+    },
+    "eip712_digest_hex": "0x6ea3246244e19e820054f2d7362bebca79ed3b3eec6a9b5832fcb7da9fe0200c",
+    "signature_redacted": "0x968f33d6...<REDACTED>...97281c",
+    "signature_length_bytes": 65,
+    "recovery_id_v": 28
+  }
+}
