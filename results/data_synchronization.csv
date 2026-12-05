@@ -1,9 +1,9 @@
 Metric,Value
-UsableSynchronizedPct,69.73
-TotalPairIntervals,52400
-SynchronizedIntervals,36540
+UsableSynchronizedPct,69.78
+TotalPairIntervals,52820
+SynchronizedIntervals,36860
 MedianQuoteSkewMs,0.0
 P95QuoteSkewMs,0.0
 MedianQuoteAgeSec,0.0
 P95QuoteAgeSec,0.0
-MissingExchangeTsPct,0.0
+MissingExchangeTsPct,0.61

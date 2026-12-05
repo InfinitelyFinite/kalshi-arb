@@ -1,191 +1,252 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-11-09T18:29:47.199951+00:00",
+    "generated_at_utc": "2026-11-09T22:09:42.841997+00:00",
     "dataset": "research_snapshots",
-    "total_snapshots_loaded": 88940,
-    "synchronized_pair_observations": 36540,
+    "total_snapshots_loaded": 89680,
+    "synchronized_pair_observations": 36860,
     "distinct_pairs_count": 20,
     "time_window": {
       "start_utc": "2026-11-09T13:57:05.210245",
-      "end_utc": "2026-11-09T15:10:59.257021",
-      "span_seconds": 4434.0,
-      "span_hours": 1.23,
-      "span_days": 0.05
+      "end_utc": "2026-11-09T22:08:53.686021",
+      "span_seconds": 29508.5,
+      "span_hours": 8.2,
+      "span_days": 0.34
     },
-    "total_study_hours": 1.23,
-    "total_valid_pair_hours": 17.248
+    "total_study_hours": 8.2,
+    "total_valid_pair_hours": 134.924
   },
   "research_question_1_frequency": {
-    "total_study_hours": 1.23,
-    "total_valid_pair_hours": 17.248,
-    "overall_raw_per_hour": 23453.659,
-    "overall_fee_adjusted_per_hour": 19395.122,
-    "overall_executable_per_hour": 19395.122,
+    "total_study_hours": 8.2,
+    "total_valid_pair_hours": 134.924,
+    "overall_raw_per_hour": 3550.244,
+    "overall_fee_adjusted_per_hour": 2911.22,
+    "overall_executable_per_hour": 2909.268,
     "rates_by_pair": [
       {
         "pair_id": "dem-nom-2028-alexandria-ocasio-cortez",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2244,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2260,
         "fee_adjusted_opportunities": 1985,
         "executable_opportunities": 1985,
-        "raw_per_pair_hour": 1821.429,
-        "fee_adjusted_per_pair_hour": 1611.201,
-        "executable_per_pair_hour": 1611.201
+        "raw_per_pair_hour": 275.711,
+        "fee_adjusted_per_pair_hour": 242.162,
+        "executable_per_pair_hour": 242.162
       },
       {
         "pair_id": "dem-nom-2028-andy-beshear",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 1896,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 1912,
         "fee_adjusted_opportunities": 1384,
         "executable_opportunities": 1384,
-        "raw_per_pair_hour": 1538.961,
-        "fee_adjusted_per_pair_hour": 1123.377,
-        "executable_per_pair_hour": 1123.377
+        "raw_per_pair_hour": 233.256,
+        "fee_adjusted_per_pair_hour": 168.842,
+        "executable_per_pair_hour": 168.842
       },
       {
         "pair_id": "dem-nom-2028-cory-booker",
-        "valid_observation_hours": 1.232,
+        "valid_observation_hours": 8.197,
         "raw_opportunities": 1944,
         "fee_adjusted_opportunities": 1593,
         "executable_opportunities": 1593,
-        "raw_per_pair_hour": 1577.922,
-        "fee_adjusted_per_pair_hour": 1293.019,
-        "executable_per_pair_hour": 1293.019
+        "raw_per_pair_hour": 237.16,
+        "fee_adjusted_per_pair_hour": 194.339,
+        "executable_per_pair_hour": 194.339
       },
       {
         "pair_id": "dem-nom-2028-gavin-newsom",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2172,
-        "fee_adjusted_opportunities": 1906,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2188,
+        "fee_adjusted_opportunities": 1922,
         "executable_opportunities": 1906,
-        "raw_per_pair_hour": 1762.987,
-        "fee_adjusted_per_pair_hour": 1547.078,
-        "executable_per_pair_hour": 1547.078
+        "raw_per_pair_hour": 266.927,
+        "fee_adjusted_per_pair_hour": 234.476,
+        "executable_per_pair_hour": 232.524
       },
       {
         "pair_id": "dem-nom-2028-gretchen-whitmer",
-        "valid_observation_hours": 1.232,
+        "valid_observation_hours": 8.197,
         "raw_opportunities": 2158,
         "fee_adjusted_opportunities": 1877,
         "executable_opportunities": 1877,
-        "raw_per_pair_hour": 1751.623,
-        "fee_adjusted_per_pair_hour": 1523.539,
-        "executable_per_pair_hour": 1523.539
+        "raw_per_pair_hour": 263.267,
+        "fee_adjusted_per_pair_hour": 228.986,
+        "executable_per_pair_hour": 228.986
       },
       {
         "pair_id": "dem-nom-2028-jon-ossoff",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2112,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2128,
         "fee_adjusted_opportunities": 1673,
         "executable_opportunities": 1673,
-        "raw_per_pair_hour": 1714.286,
-        "fee_adjusted_per_pair_hour": 1357.955,
-        "executable_per_pair_hour": 1357.955
+        "raw_per_pair_hour": 259.607,
+        "fee_adjusted_per_pair_hour": 204.099,
+        "executable_per_pair_hour": 204.099
       },
       {
         "pair_id": "dem-nom-2028-josh-shapiro",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2224,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2232,
         "fee_adjusted_opportunities": 1888,
         "executable_opportunities": 1888,
-        "raw_per_pair_hour": 1805.195,
-        "fee_adjusted_per_pair_hour": 1532.468,
-        "executable_per_pair_hour": 1532.468
+        "raw_per_pair_hour": 272.295,
+        "fee_adjusted_per_pair_hour": 230.328,
+        "executable_per_pair_hour": 230.328
       },
       {
         "pair_id": "dem-nom-2028-kamala-harris",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2460,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2476,
         "fee_adjusted_opportunities": 2367,
         "executable_opportunities": 2367,
-        "raw_per_pair_hour": 1996.753,
-        "fee_adjusted_per_pair_hour": 1921.266,
-        "executable_per_pair_hour": 1921.266
+        "raw_per_pair_hour": 302.062,
+        "fee_adjusted_per_pair_hour": 288.764,
+        "executable_per_pair_hour": 288.764
       },
       {
         "pair_id": "dem-nom-2028-mark-kelly",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 1910,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 1926,
         "fee_adjusted_opportunities": 1560,
         "executable_opportunities": 1560,
-        "raw_per_pair_hour": 1550.325,
-        "fee_adjusted_per_pair_hour": 1266.234,
-        "executable_per_pair_hour": 1266.234
+        "raw_per_pair_hour": 234.964,
+        "fee_adjusted_per_pair_hour": 190.314,
+        "executable_per_pair_hour": 190.314
       },
       {
         "pair_id": "dem-nom-2028-michelle-obama",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 1843,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 1859,
         "fee_adjusted_opportunities": 1298,
         "executable_opportunities": 1298,
-        "raw_per_pair_hour": 1495.942,
-        "fee_adjusted_per_pair_hour": 1053.571,
-        "executable_per_pair_hour": 1053.571
+        "raw_per_pair_hour": 226.79,
+        "fee_adjusted_per_pair_hour": 158.351,
+        "executable_per_pair_hour": 158.351
       },
       {
         "pair_id": "dem-nom-2028-pete-buttigieg",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 1802,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 1818,
         "fee_adjusted_opportunities": 1314,
         "executable_opportunities": 1314,
-        "raw_per_pair_hour": 1462.662,
-        "fee_adjusted_per_pair_hour": 1066.558,
-        "executable_per_pair_hour": 1066.558
+        "raw_per_pair_hour": 221.788,
+        "fee_adjusted_per_pair_hour": 160.303,
+        "executable_per_pair_hour": 160.303
       },
       {
         "pair_id": "dem-nom-2028-rahm-emanuel",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2064,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2080,
         "fee_adjusted_opportunities": 1760,
         "executable_opportunities": 1760,
-        "raw_per_pair_hour": 1675.325,
-        "fee_adjusted_per_pair_hour": 1428.571,
-        "executable_per_pair_hour": 1428.571
+        "raw_per_pair_hour": 253.751,
+        "fee_adjusted_per_pair_hour": 214.713,
+        "executable_per_pair_hour": 214.713
       },
       {
         "pair_id": "dem-nom-2028-raphael-warnock",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 1995,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2003,
         "fee_adjusted_opportunities": 1598,
         "executable_opportunities": 1598,
-        "raw_per_pair_hour": 1619.318,
-        "fee_adjusted_per_pair_hour": 1297.078,
-        "executable_per_pair_hour": 1297.078
+        "raw_per_pair_hour": 244.358,
+        "fee_adjusted_per_pair_hour": 194.949,
+        "executable_per_pair_hour": 194.949
       },
       {
         "pair_id": "dem-nom-2028-wes-moore",
-        "valid_observation_hours": 1.232,
-        "raw_opportunities": 2024,
+        "valid_observation_hours": 8.197,
+        "raw_opportunities": 2040,
         "fee_adjusted_opportunities": 1653,
         "executable_opportunities": 1653,
-        "raw_per_pair_hour": 1642.857,
-        "fee_adjusted_per_pair_hour": 1341.721,
-        "executable_per_pair_hour": 1341.721
+        "raw_per_pair_hour": 248.872,
+        "fee_adjusted_per_pair_hour": 201.659,
+        "executable_per_pair_hour": 201.659
+      },
+      {
+        "pair_id": "rep-nom-2028-donald-trump-jr",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 16,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 4.76,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
+      },
+      {
+        "pair_id": "rep-nom-2028-jd-vance",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 16,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 4.76,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
+      },
+      {
+        "pair_id": "rep-nom-2028-marco-rubio",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 8,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 2.38,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
+      },
+      {
+        "pair_id": "rep-nom-2028-ron-desantis",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 16,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 4.76,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
+      },
+      {
+        "pair_id": "rep-nom-2028-ted-cruz",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 16,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 4.76,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
+      },
+      {
+        "pair_id": "rep-nom-2028-tucker-carlson",
+        "valid_observation_hours": 3.361,
+        "raw_opportunities": 16,
+        "fee_adjusted_opportunities": 0,
+        "executable_opportunities": 0,
+        "raw_per_pair_hour": 4.76,
+        "fee_adjusted_per_pair_hour": 0.0,
+        "executable_per_pair_hour": 0.0
       }
     ]
   },
   "research_question_2_funnel": {
     "funnel_stages": {
-      "1_total_pair_evaluations": 73080,
-      "2_raw_pricing_opportunities": 28848,
-      "3_fee_adjusted_opportunities": 23856,
+      "1_total_pair_evaluations": 73720,
+      "2_raw_pricing_opportunities": 29112,
+      "3_fee_adjusted_opportunities": 23872,
       "4_executable_candidate_observations": 23856,
       "5_distinct_executable_episodes": 23856
     },
     "conversion_rates_pct": {
-      "raw_to_eval_pct": 39.475,
-      "fee_adj_to_raw_pct": 82.696,
-      "exec_to_fee_adj_pct": 100.0,
-      "overall_exec_rate_pct": 32.6437
+      "raw_to_eval_pct": 39.49,
+      "fee_adj_to_raw_pct": 82.001,
+      "exec_to_fee_adj_pct": 99.933,
+      "overall_exec_rate_pct": 32.3603
     },
     "primary_rejection_reasons": {
       "NO_RAW_EDGE": 44232,
-      "BELOW_MIN_EDGE_AFTER_COSTS": 4992
+      "BELOW_MIN_EDGE_AFTER_COSTS": 4992,
+      "MISSING_TIMESTAMP": 640
     },
     "latency_survival_counts": {
-      "survived_2s": 5,
-      "survived_5s": 5,
-      "survived_10s": 5
+      "survived_2s": 6,
+      "survived_5s": 6,
+      "survived_10s": 6
     }
   },
   "research_question_3_edge_distribution": {
@@ -209,14 +270,14 @@
       "2.0\u00a2 - 5.0\u00a2": 4582,
       "> 5.0\u00a2": 19274
     },
-    "raw_edges_mean_cents": 14.18
+    "raw_edges_mean_cents": 14.06
   },
   "research_question_4_persistence": {
     "total_distinct_episodes": 23856,
-    "mean_duration_seconds": 0.08,
+    "mean_duration_seconds": 0.62,
     "median_duration_seconds": 0.0,
     "min_duration_seconds": 0.0,
-    "max_duration_seconds": 60.0,
+    "max_duration_seconds": 12973.75,
     "percentiles": {
       "p25": 0.0,
       "p50": 0.0,
@@ -225,22 +286,22 @@
     },
     "persistence_survival_counts": {
       "persisted_gte_0s": 23856,
-      "persisted_gte_5s": 5,
-      "persisted_gte_10s": 5,
-      "persisted_gte_30s": 5
+      "persisted_gte_5s": 6,
+      "persisted_gte_10s": 6,
+      "persisted_gte_30s": 6
     },
     "persistence_survival_percentages": {
       "survival_gte_0s_pct": 100.0,
-      "survival_gte_5s_pct": 0.02,
-      "survival_gte_10s_pct": 0.02,
-      "survival_gte_30s_pct": 0.02
+      "survival_gte_5s_pct": 0.03,
+      "survival_gte_10s_pct": 0.03,
+      "survival_gte_30s_pct": 0.03
     }
   },
   "research_question_5_depth_and_volume": {
-    "total_quotes_evaluated": 36540,
-    "average_available_yes_size": 50.0,
+    "total_quotes_evaluated": 36860,
+    "average_available_yes_size": 274.0,
     "median_available_yes_size": 50.0,
-    "average_available_no_size": 50.0,
+    "average_available_no_size": 109.1,
     "median_available_no_size": 50.0,
     "fillability_rates": {
       "size_1_fill_pct": 100.0,
@@ -248,9 +309,9 @@
       "size_50_fill_pct": 100.0
     },
     "fill_counts": {
-      "1": 36540,
-      "10": 36540,
-      "50": 36540
+      "1": 36860,
+      "10": 36860,
+      "50": 36860
     }
   },
   "research_question_6_sensitivity": [
@@ -1467,15 +1528,15 @@
       "rep-nom-2028-ted-cruz",
       "rep-nom-2028-tucker-carlson"
     ],
-    "total_pair_intervals": 52400,
-    "synchronized_intervals": 36540,
-    "usable_synchronized_pct": 69.73,
+    "total_pair_intervals": 52820,
+    "synchronized_intervals": 36860,
+    "usable_synchronized_pct": 69.78,
     "time_window": {
       "start_utc": "2026-11-09T13:57:05.210245",
-      "end_utc": "2026-11-09T15:10:59.257021",
-      "span_seconds": 4434.0,
-      "span_hours": 1.23,
-      "span_days": 0.05
+      "end_utc": "2026-11-09T22:08:53.686021",
+      "span_seconds": 29508.5,
+      "span_hours": 8.2,
+      "span_days": 0.34
     },
     "quote_skew": {
       "median_observed_skew_ms": 0.0,
@@ -1484,8 +1545,8 @@
       "p95_quote_skew_ms": 0.0
     },
     "freshness": {
-      "missing_exchange_ts_count": 0,
-      "missing_exchange_ts_pct": 0.0,
+      "missing_exchange_ts_count": 320,
+      "missing_exchange_ts_pct": 0.61,
       "median_quote_age_sec": 0.0,
       "p95_quote_age_sec": 0.0
     }

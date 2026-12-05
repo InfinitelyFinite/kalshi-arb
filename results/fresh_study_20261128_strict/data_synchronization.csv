@@ -1,0 +1,9 @@
+Metric,Value
+UsableSynchronizedPct,100.0
+TotalPairIntervals,14400
+SynchronizedIntervals,14400
+MedianQuoteSkewMs,
+P95QuoteSkewMs,
+MedianQuoteAgeSec,
+P95QuoteAgeSec,
+MissingExchangeTsPct,100.0

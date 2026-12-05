@@ -1,0 +1,17 @@
+Metric,Value
+SampleSize,0
+MeanCents,0.0
+MedianCents,0.0
+StdDevCents,0.0
+MinCents,0.0
+MaxCents,0.0
+Percentile_P25,
+Percentile_P50,
+Percentile_P75,
+Percentile_P90,
+Percentile_P95,
+Bucket_< 0.5¢,0
+Bucket_0.5¢ - 1.0¢,0
+Bucket_1.0¢ - 2.0¢,0
+Bucket_2.0¢ - 5.0¢,0
+Bucket_> 5.0¢,0

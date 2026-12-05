@@ -1,0 +1,281 @@
+{
+  "generated_at_utc": "2026-12-05T12:53:27.501573+00:00",
+  "provenance_audit": {
+    "original_archive": {
+      "exists": true,
+      "path": "data/snapshots.duckdb",
+      "research_snapshots_count": 89680,
+      "research_pair_snapshots_count": 36860,
+      "kalshi_environments": [
+        "untagged_legacy_or_sandbox"
+      ],
+      "timestamp_sources": [
+        "untagged_legacy"
+      ],
+      "sessions_count": 4,
+      "sessions": [
+        {
+          "session_id": "study-20261109-172536-9a50c4",
+          "started_at_utc": "2026-11-09T17:25:36.744578",
+          "ended_at_utc": "2026-11-09T17:26:16.931646",
+          "target_duration_hours": 0.01,
+          "snapshot_interval_seconds": 5.0,
+          "overrides_path": "config/market_overrides.yaml",
+          "pairs_count": 20,
+          "total_batches": 8,
+          "total_snapshots": 160,
+          "total_levels": 4400,
+          "error_count": 0,
+          "status": "COMPLETED",
+          "notes": "Finished with status COMPLETED. Total batches: 8"
+        },
+        {
+          "session_id": "study-20261109-184712-2f9501",
+          "started_at_utc": "2026-11-09T18:47:12.832164",
+          "ended_at_utc": "2026-11-09T18:47:53.028372",
+          "target_duration_hours": 0.01,
+          "snapshot_interval_seconds": 5.0,
+          "overrides_path": "config/market_overrides.yaml",
+          "pairs_count": 20,
+          "total_batches": 8,
+          "total_snapshots": 320,
+          "total_levels": 10544,
+          "error_count": 0,
+          "status": "COMPLETED",
+          "notes": "Finished with status COMPLETED. Total batches: 8"
+        },
+        {
+          "session_id": "study-20261109-220355-4daaec",
+          "started_at_utc": "2026-11-09T22:03:55.654546",
+          "ended_at_utc": "2026-11-09T22:04:20.854776",
+          "target_duration_hours": 0.01,
+          "snapshot_interval_seconds": 5.0,
+          "overrides_path": "config/market_overrides.yaml",
+          "pairs_count": 20,
+          "total_batches": 5,
+          "total_snapshots": 100,
+          "total_levels": 2760,
+          "error_count": 0,
+          "status": "INTERRUPTED",
+          "notes": "Finished with status INTERRUPTED. Total batches: 5"
+        },
+        {
+          "session_id": "study-20261109-220818-c34985",
+          "started_at_utc": "2026-11-09T22:08:18.095416",
+          "ended_at_utc": "2026-11-09T22:08:58.692613",
+          "target_duration_hours": 0.01,
+          "snapshot_interval_seconds": 5.0,
+          "overrides_path": "config/market_overrides.yaml",
+          "pairs_count": 20,
+          "total_batches": 8,
+          "total_snapshots": 320,
+          "total_levels": 10576,
+          "error_count": 0,
+          "status": "COMPLETED",
+          "notes": "Finished with status COMPLETED. Total batches: 8"
+        }
+      ],
+      "rows_by_source_platform": [
+        {
+          "data_source": "NULL",
+          "platform": "kalshi",
+          "rows": 946950,
+          "with_exchange_ts": 0,
+          "min_observed_utc": null,
+          "max_observed_utc": null
+        },
+        {
+          "data_source": "NULL",
+          "platform": "polymarket",
+          "rows": 946950,
+          "with_exchange_ts": 0,
+          "min_observed_utc": null,
+          "max_observed_utc": null
+        },
+        {
+          "data_source": "legacy_unverified",
+          "platform": "kalshi",
+          "rows": 1254132,
+          "with_exchange_ts": 0,
+          "min_observed_utc": "2026-09-23T20:12:20.579730",
+          "max_observed_utc": "2026-11-09T22:07:18.113598"
+        },
+        {
+          "data_source": "legacy_unverified",
+          "platform": "polymarket",
+          "rows": 1253790,
+          "with_exchange_ts": 0,
+          "min_observed_utc": "2026-09-23T20:12:20.579730",
+          "max_observed_utc": "2026-11-09T22:07:18.113598"
+        },
+        {
+          "data_source": "live_api",
+          "platform": "kalshi",
+          "rows": 52820,
+          "with_exchange_ts": 52200,
+          "min_observed_utc": "2026-11-09T13:57:05.210245",
+          "max_observed_utc": "2026-11-09T22:08:53.686021"
+        },
+        {
+          "data_source": "live_api",
+          "platform": "polymarket",
+          "rows": 52520,
+          "with_exchange_ts": 52520,
+          "min_observed_utc": "2026-11-09T13:57:05.210245",
+          "max_observed_utc": "2026-11-09T22:08:53.686021"
+        },
+        {
+          "data_source": "synthetic",
+          "platform": "kalshi",
+          "rows": 900,
+          "with_exchange_ts": 0,
+          "min_observed_utc": "2026-11-09T15:52:38.758503",
+          "max_observed_utc": "2026-11-09T15:53:50.599596"
+        },
+        {
+          "data_source": "synthetic",
+          "platform": "polymarket",
+          "rows": 900,
+          "with_exchange_ts": 0,
+          "min_observed_utc": "2026-11-09T15:52:38.759998",
+          "max_observed_utc": "2026-11-09T15:53:50.602434"
+        }
+      ],
+      "caveat": "Original data/snapshots.duckdb mixed (a) 52,200 offline FakeMarketGenerator rows tagged data_source='live_api' by the legacy default in collect_market_snapshots.py, (b) 620 rows from 4 short (~36s) Kalshi Sandbox study_sessions (rejected as MISSING_TIMESTAMP), and (c) >2.5M legacy_unverified/NULL rows from run_data_feed.py. Moreover, an earlier episode-loop bug closed episodes per-pair row rather than per-timestamp step."
+    },
+    "fresh_collection": {
+      "exists": true,
+      "path": "data/study_fresh_20261128.duckdb",
+      "research_snapshots_count": 28800,
+      "research_pair_snapshots_count": 14400,
+      "kalshi_environments": [
+        "production"
+      ],
+      "timestamp_sources": [
+        "exchange_payload",
+        "rest_response_no_book_ts"
+      ],
+      "sessions_count": 1,
+      "sessions": [
+        {
+          "session_id": "study-20261128-152831-278a22",
+          "started_at_utc": "2026-11-28T15:28:31.997321",
+          "ended_at_utc": "2026-11-28T16:28:33.527568",
+          "target_duration_hours": 1.0,
+          "snapshot_interval_seconds": 5.0,
+          "overrides_path": "config/market_overrides.yaml",
+          "pairs_count": 20,
+          "total_batches": 720,
+          "total_snapshots": 28800,
+          "total_levels": 1114434,
+          "error_count": 0,
+          "status": "COMPLETED",
+          "notes": "Finished with status COMPLETED. Total batches: 720",
+          "kalshi_env": "production",
+          "data_source": "live_api"
+        }
+      ],
+      "rows_by_source_platform": [
+        {
+          "data_source": "live_api",
+          "platform": "kalshi",
+          "rows": 14400,
+          "with_exchange_ts": 0,
+          "min_observed_utc": "2026-11-28T15:28:32.183728",
+          "max_observed_utc": "2026-11-28T16:28:28.529881"
+        },
+        {
+          "data_source": "live_api",
+          "platform": "polymarket",
+          "rows": 14400,
+          "with_exchange_ts": 14400,
+          "min_observed_utc": "2026-11-28T15:28:32.183728",
+          "max_observed_utc": "2026-11-28T16:28:28.529881"
+        }
+      ],
+      "caveat": "100% isolated live_api collection against Kalshi Production (api.elections.kalshi.com) and Polymarket Production CLOB (clob.polymarket.com) across all 20 verified pairs at 5s cadence after passing all 5 pre-flight checks. Kalshi REST omits book mutation timestamps (stored honestly as NULL with timestamp_source='rest_response_no_book_ts'); analysis explicitly reports observed_at_utc fallback provenance."
+    }
+  },
+  "original_study": {
+    "study_hours": 8.2,
+    "valid_pair_hours": 134.924,
+    "distinct_pairs": 20,
+    "snapshots_loaded": 89680,
+    "synchronized_pair_obs": 36860,
+    "usable_synchronized_pct": 69.78,
+    "total_evaluations": 73720,
+    "raw_opportunities": 29112,
+    "fee_adjusted_opportunities": 23872,
+    "executable_observations": 23856,
+    "distinct_episodes": 23856,
+    "exec_per_hour": 2909.268,
+    "mean_net_edge_cents": 15.37,
+    "median_net_edge_cents": 11.5,
+    "raw_edges_mean_cents": 14.06,
+    "mean_duration_s": 0.62,
+    "median_duration_s": 0.0,
+    "survival_gte_5s_pct": 0.03,
+    "avg_yes_depth": 274.0,
+    "avg_no_depth": 109.1,
+    "fill_rate_q10_pct": 100.0,
+    "fill_rate_q50_pct": 100.0,
+    "median_quote_skew_ms": 0.0,
+    "median_quote_age_s": 0.0,
+    "missing_exchange_ts_pct": 0.61,
+    "dq_reliability": "unreliable",
+    "dq_gaps_count": 1,
+    "dq_crossed_books": 0,
+    "sensitivity_max_exec": 2001,
+    "primary_rejects": {
+      "NO_RAW_EDGE": 44232,
+      "BELOW_MIN_EDGE_AFTER_COSTS": 4992,
+      "MISSING_TIMESTAMP": 640
+    },
+    "kalshi_environments": [
+      "unknown"
+    ],
+    "allow_observed_ts_fallback": false
+  },
+  "fresh_collection": {
+    "study_hours": 1.0,
+    "valid_pair_hours": 19.98,
+    "distinct_pairs": 20,
+    "snapshots_loaded": 28800,
+    "synchronized_pair_obs": 14400,
+    "usable_synchronized_pct": 100.0,
+    "total_evaluations": 28800,
+    "raw_opportunities": 10862,
+    "fee_adjusted_opportunities": 0,
+    "executable_observations": 0,
+    "distinct_episodes": 0,
+    "exec_per_hour": 0.0,
+    "mean_net_edge_cents": 0.0,
+    "median_net_edge_cents": 0.0,
+    "raw_edges_mean_cents": 0.61,
+    "mean_duration_s": 0.0,
+    "median_duration_s": 0.0,
+    "survival_gte_5s_pct": 0.0,
+    "avg_yes_depth": 81985.3,
+    "avg_no_depth": 18921.1,
+    "fill_rate_q10_pct": 100.0,
+    "fill_rate_q50_pct": 100.0,
+    "median_quote_skew_ms": null,
+    "median_quote_age_s": null,
+    "missing_exchange_ts_pct": 100.0,
+    "dq_reliability": "usable",
+    "dq_gaps_count": 0,
+    "dq_crossed_books": 0,
+    "sensitivity_max_exec": 3631,
+    "primary_rejects": {
+      "BELOW_MIN_EDGE_AFTER_COSTS": 5917,
+      "NO_RAW_EDGE": 8913,
+      "EXCESS_SKEW": 4462,
+      "STALE_QUOTE": 9486,
+      "UNRELIABLE_TIMESTAMP": 22
+    },
+    "kalshi_environments": [
+      "production"
+    ],
+    "allow_observed_ts_fallback": true
+  }
+}

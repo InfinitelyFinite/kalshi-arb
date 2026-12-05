@@ -1,0 +1,5 @@
+Threshold,SurvivingCount,SurvivalPct
+>=0s,0,0.0
+>=5s,0,0.0
+>=10s,0,0.0
+>=30s,0,0.0
