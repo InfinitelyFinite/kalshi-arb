@@ -63,3 +63,23 @@ htmlcov/
 *.swp
 *.swo
 .DS_Store
+
+# Academic Report, Slides & Generated Binary Figures (source scripts remain tracked)
+report/
+figures/report/
+figures/presentation/
+figures/INDEX.md
+figures/captions.json
+figures/captions.md
+docs/presentation_plan.md
+docs/SUGGESTED_COMMITS.md
+opportunity_funnel.png
+persistence_survival.png
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
