@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalshi-Polymarket Research Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Kalshi ↔ Polymarket Microstructure &amp; Arbitrage Monitor</h1>
+      <span class="subtitle">Fisk University CSCI-411 Capstone Defense Dashboard</span>
+    </div>
+    <div class="badges">
+      <span id="badge-source" class="badge badge-source">REPLAY DEMO</span>
+      <span id="badge-env" class="badge badge-env">PRODUCTION</span>
+      <span id="badge-readonly" class="badge badge-safe">READ-ONLY MONITOR — NO LIVE EXECUTION</span>
+    </div>
+  </header>
+
+  <section class="controls-bar">
+    <div class="control-group">
+      <label for="ctrl-size">Size <em>q</em></label>
+      <select id="ctrl-size">
+        <option value="1">1 contract</option>
+        <option value="10" selected>10 contracts</option>
+        <option value="50">50 contracts</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="ctrl-fresh">&tau;<sub>fresh</sub> (s)</label>
+      <input id="ctrl-fresh" type="number" step="1" min="1" max="300" value="10" />
+    </div>
+    <div class="control-group">
+      <label for="ctrl-skew">&tau;<sub>skew</sub> (s)</label>
+      <input id="ctrl-skew" type="number" step="0.5" min="0.5" max="300" value="5" />
+    </div>
+    <div class="control-group">
+      <label for="ctrl-emin"><em>E</em><sub>min</sub> (&cent;)</label>
+      <input id="ctrl-emin" type="number" step="0.5" min="0" max="50" value="2.0" />
+    </div>
+    <div class="control-group">
+      <label for="ctrl-fee">Fee Scenario</label>
+      <select id="ctrl-fee">
+        <option value="baseline" selected>Baseline (7% K / 0% P)</option>
+        <option value="lower_cost">Lower-Cost VIP (3.5% K / 0% P)</option>
+        <option value="higher_cost">Higher-Cost (10% K / 2% P / 1¢ Gas)</option>
+      </select>
+    </div>
+    <div class="control-group checkbox-group">
+      <label><input id="ctrl-fallback" type="checkbox" checked /> Observed-TS Fallback</label>
+    </div>
+    <button id="btn-apply" class="btn-primary">Re-Evaluate</button>
+
+    <div id="demo-controls" class="demo-controls">
+      <span class="divider">|</span>
+      <button id="btn-pause" class="btn-secondary">Pause</button>
+      <button id="btn-step" class="btn-secondary">Step</button>
+      <button id="btn-reset" class="btn-secondary">Reset</button>
+      <select id="ctrl-speed">
+        <option value="1x">1x</option>
+        <option value="5x" selected>5x</option>
+        <option value="20x">20x</option>
+        <option value="max">Max</option>
+      </select>
+      <span id="demo-progress" class="mono-sm">Frame 0 / 0</span>
+    </div>
+  </section>
+
+  <div class="scenario-banner">
+    <strong>Active Scenario:</strong> <span id="active-scenario-label">Loading...</span>
+    <span class="spacer"></span>
+    <strong>Snapshot UTC:</strong> <span id="frame-ts" class="mono-sm">—</span>
+  </div>
+
+  <main class="grid">
+    <!-- Panel 1: Pair Inspector -->
+    <section class="card card-wide">
+      <div class="card-header">
+        <h2>1. Pair Inspector &amp; Dual Order Books</h2>
+        <select id="pair-selector"></select>
+      </div>
+      <div id="spread-summary" class="spread-summary"></div>
+      <div class="books-grid">
+        <div>
+          <h3>Kalshi Order Book (<span id="k-ticker">—</span>)</h3>
+          <div class="book-split">
+            <div>
+              <h4>YES Ask (100 &minus; NO Bid)</h4>
+              <table class="mini-table" id="tbl-k-ya"><thead><tr><th>Price (&cent;)</th><th>Size</th><th>Cum</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div>
+              <h4>NO Ask (100 &minus; YES Bid)</h4>
+              <table class="mini-table" id="tbl-k-na"><thead><tr><th>Price (&cent;)</th><th>Size</th><th>Cum</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>Polymarket CLOB (<span id="p-ticker">—</span>)</h3>
+          <div class="book-split">
+            <div>
+              <h4>YES Ask</h4>
+              <table class="mini-table" id="tbl-p-ya"><thead><tr><th>Price (&cent;)</th><th>Size</th><th>Cum</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div>
+              <h4>NO Ask</h4>
+              <table class="mini-table" id="tbl-p-na"><thead><tr><th>Price (&cent;)</th><th>Size</th><th>Cum</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Live Opportunity Funnel -->
+    <section class="card">
+      <div class="card-header"><h2>2. Opportunity Funnel &amp; Reject Reasons</h2></div>
+      <div id="funnel-bars" class="funnel-bars"></div>
+      <h3>Priority Reject Reasons (Cumulative)</h3>
+      <table class="mini-table" id="tbl-rejects"><thead><tr><th>Reject Code</th><th>Count</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- Panel 3: Paper-Trading & Risk Manager -->
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Paper Trading &amp; Risk Manager</h2>
+        <span class="tag-sim">SIMULATED</span>
+      </div>
+      <div id="paper-kpis" class="kpi-grid"></div>
+      <div id="kill-switch-banner" class="ks-banner ks-ok">Kill Switch: ARMED (0 consecutive failures)</div>
+      <div id="paper-rejects" class="mono-sm"></div>
+    </section>
+
+    <!-- Panel 4: Freshness & Clock Skew -->
+    <section class="card">
+      <div class="card-header"><h2>4. Freshness &amp; Cross-Platform Skew</h2></div>
+      <div class="scroll-box">
+        <table class="mini-table" id="tbl-freshness">
+          <thead><tr><th>Pair</th><th>K Age (s)</th><th>P Age (s)</th><th>Skew (s)</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 5: Episode Tracker -->
+    <section class="card">
+      <div class="card-header"><h2>5. Episode Tracker</h2></div>
+      <div class="scroll-box">
+        <table class="mini-table" id="tbl-episodes">
+          <thead><tr><th>Pair / Direction</th><th>Status</th><th>Dur (s)</th><th>Peak (&cent;)</th><th>&ge;5s</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 6: Data Health -->
+    <section class="card">
+      <div class="card-header"><h2>6. Data Health &amp; Feed Telemetry</h2></div>
+      <div id="health-grid" class="health-grid"></div>
+      <h3>All 20 Verified Pairs Snapshot</h3>
+      <div class="scroll-box">
+        <table class="mini-table" id="tbl-all-pairs">
+          <thead><tr><th>Pair</th><th>K_Y+P_N</th><th>P_Y+K_N</th><th>Raw (&cent;)</th><th>Class</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
